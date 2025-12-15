@@ -230,7 +230,7 @@
 </head>
 <body>
   <!-- Audio que sonará cada vez que aparece un anuncio -->
-  <audio id="adSound" src="sound/sonido01.mp3" preload="auto"></audio>
+  <audio id="adSound" src="sonido01.mp3" preload="auto"></audio>
 
   <main class="main">
     <!-- Logo tipo Google -->
@@ -641,7 +641,7 @@
 
       const img = document.createElement('img');
       const index = Math.floor(Math.random() * 10) + 1;
-      const filename = 'img/anuncio' + String(index).padStart(2, '0') + '.jpg';
+      const filename = 'anuncio' + String(index).padStart(2, '0') + '.jpg';
       img.src = filename;
       img.alt = 'Anuncio intrusivo';
 
@@ -885,3 +885,4 @@
   </script>
 </body>
 </html>
+
