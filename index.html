@@ -1,0 +1,887 @@
+<!DOCTYPE html> <!-- Documento HTML5 -->
+<html lang="es"> <!-- Idioma principal: español -->
+<head>
+  <meta charset="UTF-8" /> <!-- Soporta caracteres especiales -->
+  <title>Google</title> <!-- Título de la pestaña -->
+  <link href="img/favicon.ico" rel="icon"> <!-- Icono de la pestaña -->
+
+  <style>
+    /* ===== Estilos generales de la página ===== */
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #fff;
+      color: #202124;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .logo {
+      font-size: 60px;
+      font-weight: bold;
+      margin-bottom: 20px;
+    }
+
+    /* Colores del logo tipo Google */
+    .logo span:nth-child(1) { color: #4285f4; }
+    .logo span:nth-child(2) { color: #ea4335; }
+    .logo span:nth-child(3) { color: #fbbc05; }
+    .logo span:nth-child(4) { color: #4285f4; }
+    .logo span:nth-child(5) { color: #34a853; }
+    .logo span:nth-child(6) { color: #ea4335; }
+
+    .search-box {
+      width: 90%;
+      max-width: 560px;
+      border: 1px solid #dfe1e5;
+      border-radius: 24px;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      z-index: 2;
+      background: white;
+    }
+
+    .search-box input {
+      border: none;
+      outline: none;
+      flex: 1;
+      font-size: 16px;
+    }
+
+    .buttons {
+      margin-top: 24px;
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .buttons button {
+      border: 1px solid #f8f9fa;
+      background: #f8f9fa;
+      padding: 8px 16px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .buttons button:hover {
+      border-color: #dadce0;
+      box-shadow: 0 1px 1px rgba(0,0,0,0.1);
+    }
+
+    /* ===== Ventanas de anuncio flotantes ===== */
+    .floating-ad {
+      position: fixed;
+      width: 280px;
+      max-width: 80vw;
+      background: #ffffff;
+      border-radius: 10px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+      overflow: hidden;
+      text-align: center;
+      z-index: 1000;
+    }
+
+    .floating-ad img {
+      width: 100%;
+      display: block;
+    }
+
+    .floating-ad-header {
+      padding: 4px 8px;
+      background: #ffeb3b;
+      font-size: 11px;
+      font-weight: bold;
+      color: #5f6368;
+      text-transform: uppercase;
+    }
+
+    .floating-ad-close {
+      position: absolute;
+      top: 2px;
+      right: 6px;
+      font-size: 16px;
+      font-weight: bold;
+      color: #333;
+      cursor: pointer;
+    }
+
+    .floating-ad-footer {
+      padding: 4px 8px;
+      font-size: 10px;
+      color: #5f6368;
+      background: #fffde7;
+    }
+
+    /* ===== Estilos base para todos los modales ===== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1500;
+    }
+
+    .modal {
+      background: white;
+      max-width: 520px;
+      width: 90%;
+      border-radius: 8px;
+      padding: 20px 24px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal h2 { margin-top: 0; }
+    .modal p { margin-bottom: 12px; }
+
+    .modal-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .modal-buttons button {
+      padding: 8px 12px;
+      border-radius: 4px;
+      border: none;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .btn-primary { background: #1a73e8; color: white; }
+    .btn-secondary { background: #f1f3f4; }
+    .btn-danger { background: #ea4335; color: white; }
+
+    .mini-text {
+      font-size: 11px;
+      color: #5f6368;
+      margin-top: 8px;
+    }
+
+    footer {
+      padding: 12px 24px;
+      font-size: 12px;
+      color: #5f6368;
+      border-top: 1px solid #dadce0;
+    }
+
+    .captcha-tasks {
+      margin-top: 8px;
+      padding-left: 16px;
+    }
+
+    .captcha-tasks li { margin-bottom: 6px; }
+
+    .captcha-tasks input[type="checkbox"] {
+      margin-right: 4px;
+    }
+
+    .captcha-warning {
+      color: #ea4335;
+      font-size: 12px;
+      margin-top: 6px;
+    }
+
+    .roman-input,
+    .phrase-input {
+      width: 100%;
+      padding: 8px;
+      font-size: 14px;
+      box-sizing: border-box;
+      margin-top: 6px;
+    }
+
+    .roman-warning,
+    .phrase-warning {
+      color: #ea4335;
+      font-size: 12px;
+      margin-top: 6px;
+    }
+
+    /* Cadena de 32 caracteres no seleccionable (no se puede copiar) */
+    .no-select {
+      user-select: none;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- Audio que sonará cada vez que aparece un anuncio -->
+  <audio id="adSound" src="sound/sonido01.mp3" preload="auto"></audio>
+
+  <main class="main">
+    <!-- Logo tipo Google -->
+    <div class="logo">
+      <span>G</span><span>o</span><span>o</span><span>g</span><span>l</span><span>e</span>
+    </div>
+
+    <!-- Caja de búsqueda principal -->
+    <div class="search-box">
+      <input
+        id="searchInput"
+        type="text"
+        placeholder="Escribe algo"
+        autocomplete="off"
+      />
+    </div>
+
+    <!-- Botones bajo la caja -->
+    <div class="buttons">
+      <button id="fakeSearchBtn">Buscar</button>
+      <button id="randomBtn">Me siento manipulado</button>
+    </div>
+  </main>
+
+  <!-- Footer imitando Google -->
+  <footer>
+    Colombia
+    <p>Sobre GoogleㅤPublicidadㅤNegociosㅤCómo funciona la Búsqueda</p>
+  </footer>
+
+  <!-- ===== Modal 1: cookies / términos interminables ===== -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <h2>Antes de buscar, firma tu vida</h2>
+      <p>
+        Para continuar, acepta todos nuestros términos incomprensibles y cookies innecesarias.
+        Si no aceptas, puedes leer nuestras 47 páginas de políticas primero.
+      </p>
+      <div class="modal-buttons">
+        <button class="btn-primary" id="acceptAll">
+          Aceptar TODO y seguir (recomendado)
+        </button>
+        <button class="btn-secondary" id="readPolicies">
+          Leer 47 páginas de políticas
+        </button>
+        <button class="btn-danger" id="closeTiny">
+          No, prefiero seguir desinformado
+        </button>
+      </div>
+      <p class="mini-text">
+        Al hacer clic en cualquier botón, aceptas que probablemente no estabas leyendo nada.
+      </p>
+    </div>
+  </div>
+
+  <!-- ===== Modal 2: aviso de "ya casi" ===== -->
+  <div class="modal-overlay" id="modalOverlay2">
+    <div class="modal">
+      <h2>¡Ya casi!, o eso creo</h2>
+      <p>
+        Prometemos que ahora sí podrás buscar... después de superar nuestro test definitivo
+        para demostrar que no eres un robot.
+      </p>
+      <div class="modal-buttons">
+        <button class="btn-primary" id="startCaptcha">
+          Empezar el super captcha
+        </button>
+        <button class="btn-secondary" id="loopBack">
+          No estoy seguro, explícamelo otra vez
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Modal 2.5: barra de progreso falsa con "IA súper avanzada" ===== -->
+  <div class="modal-overlay" id="modalOverlayProgress">
+    <div class="modal">
+      <h2>Analizando tu solicitud con IA súper avanzada</h2>
+      <p>
+        Por favor espera mientras aplicamos algoritmos innecesariamente complejos
+        para algo que podríamos hacer al instante.
+      </p>
+
+      <!-- Barra de progreso visual -->
+      <div style="width:100%; background:#e0e0e0; border-radius:6px; overflow:hidden; height:16px; margin-top:8px;">
+        <div id="fakeProgressBar" style="width:0%; height:100%; background:#1a73e8; transition:width 0.3s;"></div>
+      </div>
+      <p id="fakeProgressText" style="font-size:12px; color:#5f6368; margin-top:6px;">
+        Progreso: 0%
+      </p>
+
+      <div class="modal-buttons">
+        <button class="btn-primary" id="progressContinue" disabled>
+          Continuar (cuando quiera terminar)
+        </button>
+        <button class="btn-secondary" id="progressCancel">
+          Cancelar análisis y volver al inicio
+        </button>
+      </div>
+
+      <p class="mini-text">
+        Este paso existe solo para hacerte esperar sin motivo real. Un buen ejemplo
+        de fricción artificial en las interfaces.
+      </p>
+    </div>
+  </div>
+
+  <!-- ===== Modal 3: captcha de checkboxes absurdos ===== -->
+  <div class="modal-overlay" id="modalOverlay3">
+    <div class="modal">
+      <h2>Demuestra que eres humano</h2>
+      <p>Marca todas las casillas que correspondan. Si fallas, vuelves a empezar.</p>
+
+      <ul class="captcha-tasks">
+        <li>
+          <label>
+            <input type="checkbox" class="task" data-correct="true" />
+            He leído todas las políticas de privacidad del universo.
+          </label>
+        </li>
+        <li>
+          <label>
+            <input type="checkbox" class="task" data-correct="false" />
+            Acepto vender mi alma digital en 3 cómodas cuotas.
+          </label>
+        </li>
+        <li>
+          <label>
+            <input type="checkbox" class="task" data-correct="true" />
+            Entiendo que este captcha es innecesariamente largo a propósito.
+          </label>
+        </li>
+        <li>
+          <label>
+            <input type="checkbox" class="task" data-correct="true" />
+            Me doy cuenta de que esto es un ejemplo de patrones oscuros.
+          </label>
+        </li>
+        <li>
+          <label>
+            <input type="checkbox" class="task" data-correct="false" />
+            Quiero recibir 500 correos promocionales al día.
+          </label>
+        </li>
+      </ul>
+
+      <p class="captcha-warning" id="captchaWarning"></p>
+
+      <div class="modal-buttons">
+        <button class="btn-primary" id="verifyCaptcha">
+          Verificar
+        </button>
+        <button class="btn-secondary" id="resetCaptcha">
+          Reiniciar captcha por gusto
+        </button>
+        <button class="btn-danger" id="rageQuit">
+          Cancelar todo y volver al inicio
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Modal 4: suma en números romanos ===== -->
+  <div class="modal-overlay" id="modalOverlay4">
+    <div class="modal">
+      <h2>Prueba extra: matemáticas en romano</h2>
+      <p>
+        Si de verdad eres humano, sabrás resolver la siguiente operación sin pestañear:
+      </p>
+      <p><strong id="romanOperation"></strong></p>
+
+      <input
+        type="text"
+        id="romanAnswer"
+        class="roman-input"
+        placeholder="Escribe aquí tu respuesta en números romanos"
+      />
+
+      <p class="roman-warning" id="romanWarning"></p>
+
+      <div class="modal-buttons">
+        <button class="btn-primary" id="checkRoman">
+          Comprobar respuesta
+        </button>
+        <button class="btn-secondary" id="resetRoman">
+          Borrar y volver a intentar
+        </button>
+        <button class="btn-danger" id="romanRageQuit">
+          Me rindo, odio los números romanos
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Modal 5: cadena aleatoria de 32 caracteres ===== -->
+  <div class="modal-overlay" id="modalOverlay5">
+    <div class="modal">
+      <h2>Última prueba (ahora sí, casi)</h2>
+      <p>
+        Para completar esta odisea, escribe exactamente la siguiente cadena
+        de 32 caracteres, incluyendo mayúsculas, minúsculas y símbolos:
+      </p>
+      <p><strong id="randomPhraseDisplay" class="no-select"></strong></p>
+
+      <input
+        type="text"
+        id="phraseAnswer"
+        class="phrase-input"
+        placeholder="Copia la cadena exacta aquí"
+      />
+
+      <p class="phrase-warning" id="phraseWarning"></p>
+
+      <div class="modal-buttons">
+        <button class="btn-primary" id="checkPhrase">
+          Verificar cadena
+        </button>
+        <button class="btn-secondary" id="resetPhrase">
+          Generar otra cadena (por gusto)
+        </button>
+        <button class="btn-danger" id="phraseRageQuit">
+          No pienso escribir eso, cancelar todo
+        </button>
+      </div>
+
+      <p class="mini-text">
+        Pedir copiar 32 caracteres aleatorios para hacer una búsqueda sencilla
+        es un ejemplo extremo de fricción innecesaria.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    // ===== Referencias a elementos del DOM =====
+    const input = document.getElementById('searchInput');
+    const modalOverlay = document.getElementById('modalOverlay');
+    const modalOverlay2 = document.getElementById('modalOverlay2');
+    const modalOverlayProgress = document.getElementById('modalOverlayProgress');
+    const modalOverlay3 = document.getElementById('modalOverlay3');
+    const modalOverlay4 = document.getElementById('modalOverlay4');
+    const modalOverlay5 = document.getElementById('modalOverlay5');
+
+    const fakeSearchBtn = document.getElementById('fakeSearchBtn');
+    const randomBtn = document.getElementById('randomBtn');
+
+    const acceptAll = document.getElementById('acceptAll');
+    const readPolicies = document.getElementById('readPolicies');
+    const closeTiny = document.getElementById('closeTiny');
+    const startCaptcha = document.getElementById('startCaptcha');
+    const loopBack = document.getElementById('loopBack');
+
+    const verifyCaptchaBtn = document.getElementById('verifyCaptcha');
+    const resetCaptchaBtn = document.getElementById('resetCaptcha');
+    const rageQuitBtn = document.getElementById('rageQuit');
+    const captchaWarning = document.getElementById('captchaWarning');
+
+    const romanOperation = document.getElementById('romanOperation');
+    const romanAnswer = document.getElementById('romanAnswer');
+    const romanWarning = document.getElementById('romanWarning');
+    const checkRoman = document.getElementById('checkRoman');
+    const resetRoman = document.getElementById('resetRoman');
+    const romanRageQuit = document.getElementById('romanRageQuit');
+
+    const randomPhraseDisplay = document.getElementById('randomPhraseDisplay');
+    const phraseAnswer = document.getElementById('phraseAnswer');
+    const phraseWarning = document.getElementById('phraseWarning');
+    const checkPhrase = document.getElementById('checkPhrase');
+    const resetPhrase = document.getElementById('resetPhrase');
+    const phraseRageQuit = document.getElementById('phraseRageQuit');
+
+    const fakeProgressBar = document.getElementById('fakeProgressBar');
+    const fakeProgressText = document.getElementById('fakeProgressText');
+    const progressContinue = document.getElementById('progressContinue');
+    const progressCancel = document.getElementById('progressCancel');
+
+    const captchaTasks = () => Array.from(document.querySelectorAll('.task'));
+
+    // ===== Variables de estado =====
+    let hasTriggeredModal = false;  // Evita abrir flujo varias veces
+    let currentRandomPhrase = '';   // Guarda la cadena de 32 caracteres
+    let romanExpected = '';         // Resultado esperado de la suma romana
+    let intrusiveAdShown = false;   // Control para crear anuncios
+    let fakeProgress = 0;           // Porcentaje "falso" del modal 2.5
+    let fakeProgressInterval = null;// Intervalo de la barra de progreso
+
+    // ===== Utilidad: convertir número a romano =====
+    function toRoman(num) {
+      const map = [
+        { value: 50, symbol: 'L' },
+        { value: 40, symbol: 'XL' },
+        { value: 10, symbol: 'X' },
+        { value: 9, symbol: 'IX' },
+        { value: 5, symbol: 'V' },
+        { value: 4, symbol: 'IV' },
+        { value: 1, symbol: 'I' }
+      ];
+      let result = '';
+      for (const { value, symbol } of map) {
+        while (num >= value) {
+          result += symbol;
+          num -= value;
+        }
+      }
+      return result;
+    }
+
+    // Genera una operación aleatoria en romanos (a + b)
+    function generateRomanOperation() {
+      const a = Math.floor(Math.random() * 10) + 1;
+      const b = Math.floor(Math.random() * 10) + 1;
+      const sum = a + b;
+      const aRoman = toRoman(a);
+      const bRoman = toRoman(b);
+      const sumRoman = toRoman(sum);
+      romanOperation.textContent = aRoman + ' + ' + bRoman + ' = ?';
+      romanExpected = sumRoman;
+    }
+
+    // Genera la cadena aleatoria de 32 caracteres (incluye símbolos raros)
+    function generateRandomPhrase(length = 32) {
+      const chars =
+        'ABCDEFGHIJKLMNOPQRSTUVWXYZab⍑☈⍲☊⍲⎎cdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()-_=+[]{}';
+      let result = '';
+      for (let i = 0; i < length; i++) {
+        const index = Math.floor(Math.random() * chars.length);
+        result += chars[index];
+      }
+      return result;
+    }
+
+    // ===== Funciones para abrir cada modal =====
+    function openModal1() {
+      modalOverlay.style.display = 'flex';
+    }
+
+    function openModal2() {
+      modalOverlay2.style.display = 'flex';
+    }
+
+    function openModal3() {
+      modalOverlay3.style.display = 'flex';
+      captchaWarning.textContent = '';
+      resetCaptchaChecks();
+    }
+
+    function openModal4() {
+      modalOverlay4.style.display = 'flex';
+      romanWarning.textContent = '';
+      romanAnswer.value = '';
+      generateRomanOperation();
+    }
+
+    function openModal5() {
+      modalOverlay5.style.display = 'flex';
+      phraseWarning.textContent = '';
+      phraseAnswer.value = '';
+      currentRandomPhrase = generateRandomPhrase(32);
+      randomPhraseDisplay.textContent = currentRandomPhrase;
+    }
+
+    // Modal 2.5: arranca la barra de progreso falsa
+    function openModalProgress() {
+      modalOverlayProgress.style.display = 'flex';
+      fakeProgress = 0;
+      fakeProgressBar.style.width = '0%';
+      fakeProgressText.textContent = 'Progreso: 0%';
+      progressContinue.disabled = true;
+
+      if (fakeProgressInterval) {
+        clearInterval(fakeProgressInterval);
+      }
+
+      // Simula una barra que avanza, se atasca, se pasa de 100, etc.
+      fakeProgressInterval = setInterval(() => {
+        let increment = Math.random() * 15;
+        fakeProgress += increment;
+        if (fakeProgress > 120) fakeProgress = 120;
+
+        let displayValue = Math.min(100, Math.floor(fakeProgress));
+        fakeProgressBar.style.width = displayValue + '%';
+        fakeProgressText.textContent = 'Progreso: ' + displayValue + '%';
+
+        if (fakeProgress >= 99 && fakeProgress < 105) {
+          fakeProgressText.textContent = 'Progreso: 99% (atascado, como siempre)';
+        }
+
+        if (fakeProgress >= 110) {
+          clearInterval(fakeProgressInterval);
+          fakeProgressText.textContent = 'Análisis completado (por fin)';
+          fakeProgressBar.style.width = '100%';
+          progressContinue.disabled = false;
+        }
+      }, 700);
+    }
+
+    // ===== Crear un anuncio flotante en posición aleatoria =====
+    function createFloatingAd() {
+      const ad = document.createElement('div');
+      ad.className = 'floating-ad';
+
+      const header = document.createElement('div');
+      header.className = 'floating-ad-header';
+      header.textContent = 'Anuncio imposible de ignorar';
+
+      const closeBtn = document.createElement('span');
+      closeBtn.className = 'floating-ad-close';
+      closeBtn.textContent = '×';
+
+      const img = document.createElement('img');
+      const index = Math.floor(Math.random() * 10) + 1;
+      const filename = 'img/anuncio' + String(index).padStart(2, '0') + '.jpg';
+      img.src = filename;
+      img.alt = 'Anuncio intrusivo';
+
+      const footer = document.createElement('div');
+      footer.className = 'floating-ad-footer';
+      footer.textContent = 'Cerrar este anuncio reinicia tu búsqueda. Porque podemos.';
+
+      ad.appendChild(header);
+      ad.appendChild(closeBtn);
+      ad.appendChild(img);
+      ad.appendChild(footer);
+
+      document.body.appendChild(ad);
+
+      // Reproduce el sonido del anuncio (si el navegador lo permite)
+      try {
+        const adSound = document.getElementById('adSound');
+        if (adSound) {
+          adSound.currentTime = 0;
+          adSound.play();
+        }
+      } catch (e) {
+        // Ignora errores de reproducción (políticas de autoplay)
+      }
+
+      // Posiciona el anuncio en una coordenada aleatoria
+      const adRect = { width: 280, height: 220 };
+      const viewportWidth = window.innerWidth;
+      const viewportHeight = window.innerHeight;
+
+      const maxLeft = Math.max(0, viewportWidth - adRect.width);
+      const maxTop = Math.max(0, viewportHeight - adRect.height);
+
+      const left = Math.random() * maxLeft;
+      const top = Math.random() * maxTop;
+
+      ad.style.left = left + 'px';
+      ad.style.top = top + 'px';
+
+      // Al cerrar el anuncio, se borra y se reinicia la búsqueda
+      closeBtn.addEventListener('click', () => {
+        ad.remove();
+        resetSearch();
+      });
+    }
+
+    // ===== Restablece la búsqueda al estado inicial =====
+    function resetSearch() {
+      input.value = '';
+      hasTriggeredModal = false;
+      intrusiveAdShown = false;
+    }
+
+    // Cierra todos los modales abiertos
+    function closeAllModals() {
+      modalOverlay.style.display = 'none';
+      modalOverlay2.style.display = 'none';
+      modalOverlayProgress.style.display = 'none';
+      modalOverlay3.style.display = 'none';
+      modalOverlay4.style.display = 'none';
+      modalOverlay5.style.display = 'none';
+      if (fakeProgressInterval) {
+        clearInterval(fakeProgressInterval);
+      }
+    }
+
+    // Desmarca todos los checkboxes del captcha
+    function resetCaptchaChecks() {
+      captchaTasks().forEach(cb => {
+        cb.checked = false;
+      });
+    }
+
+    // ===== Eventos: escritura en el input crea anuncios =====
+    input.addEventListener('input', function () {
+      const len = input.value.trim().length;
+      if (len >= 3) {
+        // A partir de 3 caracteres, se van generando anuncios
+        if (!intrusiveAdShown || Math.random() < 0.3) {
+          intrusiveAdShown = true;
+          createFloatingAd();
+        }
+      }
+    });
+
+    // Enter abre el flujo de modales (una sola vez)
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (!hasTriggeredModal) {
+          hasTriggeredModal = true;
+          openModal1();
+        }
+      }
+    });
+
+    // Botón "Buscar" hace lo mismo que Enter
+    fakeSearchBtn.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (!hasTriggeredModal) {
+        hasTriggeredModal = true;
+        openModal1();
+      }
+    });
+
+    // Botón "Me siento manipulado" también dispara el flujo
+    randomBtn.addEventListener('click', function () {
+      if (!hasTriggeredModal) {
+        hasTriggeredModal = true;
+        openModal1();
+      }
+    });
+
+    // ===== Lógica Modal 1 =====
+    acceptAll.addEventListener('click', function () {
+      modalOverlay.style.display = 'none';
+      setTimeout(openModal2, 300);
+    });
+
+    readPolicies.addEventListener('click', function () {
+      alert('Lástima: las 47 páginas no existen, pero ya perdiste tiempo.');
+    });
+
+    closeTiny.addEventListener('click', function () {
+      closeAllModals();
+      resetSearch();
+    });
+
+    // ===== Lógica Modal 2 -> pasa al de progreso falso =====
+    startCaptcha.addEventListener('click', function () {
+      modalOverlay2.style.display = 'none';
+      setTimeout(openModalProgress, 200);
+    });
+
+    loopBack.addEventListener('click', function () {
+      modalOverlay2.style.display = 'none';
+      setTimeout(openModal1, 300);
+    });
+
+    // ===== Lógica Modal 2.5 (barra de progreso falsa) =====
+    progressContinue.addEventListener('click', function () {
+      modalOverlayProgress.style.display = 'none';
+      setTimeout(openModal3, 200);
+    });
+
+    progressCancel.addEventListener('click', function () {
+      modalOverlayProgress.style.display = 'none';
+      if (fakeProgressInterval) {
+        clearInterval(fakeProgressInterval);
+      }
+      resetSearch();
+    });
+
+    // ===== Lógica Modal 3 (checkboxes) =====
+    verifyCaptchaBtn.addEventListener('click', function () {
+      const tasks = captchaTasks();
+      let ok = true;
+      tasks.forEach(cb => {
+        const shouldBeChecked = cb.dataset.correct === 'true';
+        if (shouldBeChecked !== cb.checked) ok = false;
+      });
+      if (!ok) {
+        captchaWarning.textContent =
+          'Respuesta incorrecta. Claramente solo un humano extremadamente paciente pasaría esto. Vuelve a intentarlo.';
+        resetCaptchaChecks();
+      } else {
+        modalOverlay3.style.display = 'none';
+        setTimeout(openModal4, 250);
+      }
+    });
+
+    resetCaptchaBtn.addEventListener('click', function () {
+      resetCaptchaChecks();
+      captchaWarning.textContent =
+        'Has reiniciado por gusto';
+    });
+
+    rageQuitBtn.addEventListener('click', function () {
+      closeAllModals();
+      resetSearch();
+    });
+
+    // ===== Lógica Modal 4 (romanos) =====
+    checkRoman.addEventListener('click', function () {
+      const answer = romanAnswer.value.trim().toUpperCase();
+      if (answer === romanExpected) {
+        modalOverlay4.style.display = 'none';
+        setTimeout(openModal5, 250);
+      } else {
+        romanWarning.textContent =
+          'Respuesta incorrecta. Parece que los robots también odian los números romanos. Intenta de nuevo.';
+        romanAnswer.value = '';
+      }
+    });
+
+    resetRoman.addEventListener('click', function () {
+      romanAnswer.value = '';
+      romanWarning.textContent = 'Has decidido complicarte aún más la vida, típico humano.';
+      generateRomanOperation();
+    });
+
+    romanRageQuit.addEventListener('click', function () {
+      closeAllModals();
+      resetSearch();
+    });
+
+    // ===== Lógica Modal 5 (cadena de 32 caracteres) =====
+    checkPhrase.addEventListener('click', function () {
+      const value = phraseAnswer.value;
+      if (value === currentRandomPhrase) {
+        closeAllModals();
+        alert(
+          'Tras todo este proceso, la carga de datos se demoró demasiado y la búsqueda no se pudo completar.\n' +
+          'Inténtalo de nuevo.'
+        );
+        resetSearch();
+      } else {
+        phraseWarning.textContent =
+          'La cadena no coincide exactamente.';
+        phraseAnswer.value = '';
+      }
+    });
+
+    resetPhrase.addEventListener('click', function () {
+      phraseAnswer.value = '';
+      currentRandomPhrase = generateRandomPhrase(32);
+      randomPhraseDisplay.textContent = currentRandomPhrase;
+      phraseWarning.textContent =
+        'Regenerando cadena de texto';
+    });
+
+    phraseRageQuit.addEventListener('click', function () {
+      closeAllModals();
+      resetSearch();
+    });
+
+    // Listener vacío para mostrar que podría haber más interacciones globales
+    window.addEventListener('click', function () {
+      // intencionadamente vacío
+    });
+  </script>
+</body>
+</html>
